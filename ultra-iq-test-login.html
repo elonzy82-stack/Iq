@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Reasoning Challenge — by ⎯꯭̽⃝👾𝐌𝛆ɼ𝛌īղ֟፝ 𝐄𝐗𝐄👾⃝⎯꯭̽ᥫ᭡</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #05060a;
+    --surface: rgba(18, 22, 36, 0.75);
+    --surface2: rgba(28, 34, 55, 0.85);
+    --border: rgba(139, 92, 246, 0.35);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #a78bfa;
+    --accent2: #22d3ee;
+    --accent3: #f472b6;
+    --gold: #fbbf24;
+    --correct: #34d399;
+    --wrong: #f87171;
+    --progress: #8b5cf6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Video + cinematic CSS styling */
+  .bg-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #05060a;
+  }
+
+  /* Full-bleed video with Ken Burns slow zoom */
+  .bg-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%) scale(1.08);
+    object-fit: cover;
+    object-position: center center;
+    opacity: 0.62;
+    /* Cinematic grade */
+    filter:
+      saturate(1.25)
+      contrast(1.12)
+      brightness(0.72)
+      hue-rotate(-8deg);
+    /* Soft edge blend into page */
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, black 40%, transparent 100%);
+    animation: kenburns 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes kenburns {
+    0%   { transform: translate(-50%, -50%) scale(1.08) translate(0, 0); }
+    50%  { transform: translate(-50%, -50%) scale(1.16) translate(-1.5%, 1%); }
+    100% { transform: translate(-50%, -50%) scale(1.1) translate(1%, -0.5%); }
+  }
+
+  /* Multi-layer overlay for readability + cyber tint */
+  .video-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      /* Center clear zone */
+      radial-gradient(ellipse 70% 55% at 50% 40%, transparent 0%, rgba(5,6,10,0.45) 70%, rgba(5,6,10,0.88) 100%),
+      /* Top & bottom bars */
+      linear-gradient(180deg, rgba(5,6,10,0.55) 0%, transparent 22%, transparent 68%, rgba(5,6,10,0.75) 100%),
+      /* Side cyber tints */
+      linear-gradient(90deg, rgba(88, 28, 135, 0.22) 0%, transparent 35%, transparent 65%, rgba(8, 47, 73, 0.2) 100%),
+      /* Scanline-ish subtle noise feel via repeating gradient */
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+    mix-blend-mode: normal;
+  }
+
+  /* Color wash layer */
+  .bg-scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      radial-gradient(circle at 15% 25%, rgba(139, 92, 246, 0.18) 0%, transparent 42%),
+      radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.12) 0%, transparent 38%),
+      radial-gradient(circle at 70% 85%, rgba(244, 114, 182, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 30% 75%, rgba(251, 191, 36, 0.06) 0%, transparent 35%);
+    animation: aurora 16s ease-in-out infinite alternate;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.85;
+  }
+  @keyframes aurora {
+    0%   { opacity: 0.7; transform: scale(1) translate(0, 0); }
+    100% { opacity: 1; transform: scale(1.05) translate(-2%, 1%); }
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .bg-video {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+    .bg-scene::before { animation: none; }
+  }
+
+  /* Floating 3D orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.35;
+    animation: float 12s ease-in-out infinite;
+    z-index: 2;
+  }
+  .orb1 { width: 320px; height: 320px; background: #8b5cf6; top: 8%; left: -5%; animation-delay: 0s; }
+  .orb2 { width: 240px; height: 240px; background: #22d3ee; top: 55%; right: -4%; animation-delay: -4s; }
+  .orb3 { width: 180px; height: 180px; background: #f472b6; bottom: 10%; left: 30%; animation-delay: -8s; }
+  .orb4 { width: 140px; height: 140px; background: #fbbf24; top: 25%; right: 20%; animation-delay: -2s; opacity: 0.35; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+    33% { transform: translateY(-30px) translateX(15px) scale(1.05); }
+    66% { transform: translateY(20px) translateX(-10px) scale(0.95); }
+  }
+
+  /* Grid overlay */
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-image:
+      linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+  }
+  .stars {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.4); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 5rem;
+  }
+
+  /* Header / Branding */
+  header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+    animation: fadeUp 0.8s ease-out;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .creator-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(34,211,238,0.18));
+    border: 1px solid rgba(167, 139, 250, 0.5);
+    border-radius: 999px;
+    padding: 0.45rem 1.2rem;
+    font-size: 0.92rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 0 35px rgba(139, 92, 246, 0.3), inset 0 1px 0 rgba(255,255,255,0.12);
+    backdrop-filter: blur(14px);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 25px rgba(139, 92, 246, 0.25), inset 0 1px 0 rgba(255,255,255,0.1); }
+    50% { box-shadow: 0 0 45px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255,255,255,0.15); }
+  }
+  .creator-name {
+    font-weight: 600;
+    background: linear-gradient(90deg, #e9d5ff, #a5f3fc, #fbcfe8, #e9d5ff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.02em;
+    animation: shimmerText 4s linear infinite;
+  }
+  @keyframes shimmerText {
+    to { background-position: 200% center; }
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.85rem, 6vw, 2.85rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #e9d5ff 0%, #a78bfa 25%, #22d3ee 55%, #f472b6 85%, #fbbf24 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+    filter: drop-shadow(0 0 30px rgba(167, 139, 250, 0.35));
+    animation: shimmerText 6s linear infinite;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+
+  /* Viral stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin: 1.5rem 0 1.75rem;
+    animation: fadeUp 0.9s ease-out 0.15s both;
+  }
+  .stat-card {
+    background: rgba(18, 22, 36, 0.7);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 16px;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(167, 139, 250, 0.55);
+    box-shadow: 0 12px 30px rgba(139, 92, 246, 0.2);
+  }
+  .stat-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a78bfa, #22d3ee);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.25rem;
+  }
+
+  /* Feature pills */
+  .feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 1s ease-out 0.25s both;
+  }
+  .pill {
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    color: #c4b5fd;
+    font-weight: 500;
+  }
+
+  /* Glass cards with 3D depth */
+  .card {
+    background: rgba(12, 14, 24, 0.82);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.85rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(24px) saturate(1.2);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    box-shadow:
+      0 8px 40px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(255,255,255,0.05),
+      inset 0 1px 0 rgba(255,255,255,0.07);
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(167,139,250,0.5), rgba(34,211,238,0.4), transparent);
+  }
+  .card:hover {
+    box-shadow:
+      0 12px 40px rgba(0,0,0,0.5),
+      0 0 40px rgba(139, 92, 246, 0.12),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  /* Progress */
+  .progress-wrap { margin-bottom: 1.35rem; }
+  .progress-bar {
+    height: 8px;
+    background: rgba(30, 35, 55, 0.9);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #22d3ee, #f472b6);
+    background-size: 200% 100%;
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: shimmer 2.5s linear infinite;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.55rem;
+  }
+  .timer {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--accent2);
+    text-shadow: 0 0 10px rgba(34, 211, 238, 0.4);
+  }
+
+  .q-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 0.85rem;
+    font-weight: 700;
+  }
+  .question-text {
+    font-size: 1.12rem;
+    margin-bottom: 1.5rem;
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .option {
+    background: rgba(25, 30, 48, 0.8);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 14px;
+    padding: 0.95rem 1.15rem;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .option::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(167,139,250,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+  .option:hover {
+    border-color: rgba(167, 139, 250, 0.55);
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.15);
+  }
+  .option:hover::after { opacity: 1; }
+  .option.selected {
+    border-color: var(--accent);
+    background: rgba(139, 92, 246, 0.18);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+  }
+  .option.correct {
+    border-color: var(--correct) !important;
+    background: rgba(52, 211, 153, 0.18) !important;
+    box-shadow: 0 0 22px rgba(52, 211, 153, 0.35) !important;
+    cursor: default;
+  }
+  .option.wrong {
+    border-color: var(--wrong) !important;
+    background: rgba(248, 113, 113, 0.15) !important;
+    box-shadow: 0 0 18px rgba(248, 113, 113, 0.25) !important;
+    cursor: default;
+  }
+  .option.locked {
+    pointer-events: none;
+    opacity: 0.55;
+  }
+  .option.locked.correct,
+  .option.locked.wrong {
+    opacity: 1;
+  }
+  .opt-letter {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+    min-width: 1.5rem;
+    text-shadow: 0 0 8px rgba(167, 139, 250, 0.5);
+  }
+  .feedback-icon {
+    margin-left: auto;
+    font-size: 1.25rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .feedback-icon.correct-icon {
+    color: var(--correct);
+    text-shadow: 0 0 12px rgba(52, 211, 153, 0.6);
+  }
+  .feedback-icon.wrong-icon {
+    color: var(--wrong);
+    text-shadow: 0 0 12px rgba(248, 113, 113, 0.6);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .instant-feedback {
+    margin-top: 1rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .instant-feedback.show {
+    display: flex;
+  }
+  .instant-feedback.correct-fb {
+    background: rgba(52, 211, 153, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+  }
+  .instant-feedback.wrong-fb {
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #fca5a5;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.75rem;
+    flex-wrap: wrap;
+  }
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.8rem 1.5rem;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1, #22d3ee, #a78bfa);
+    background-size: 300% 300%;
+    color: white;
+    box-shadow: 0 6px 28px rgba(139, 92, 246, 0.45), 0 0 0 1px rgba(255,255,255,0.1) inset;
+    animation: gradient-shift 5s ease infinite;
+    letter-spacing: 0.02em;
+  }
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 36px rgba(139, 92, 246, 0.6), 0 0 40px rgba(34, 211, 238, 0.2);
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .btn-secondary {
+    background: rgba(30, 35, 55, 0.9);
+    color: var(--text);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    background: rgba(40, 45, 70, 0.95);
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1a1000;
+    box-shadow: 0 4px 18px rgba(251, 191, 36, 0.35);
+  }
+  .btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(251, 191, 36, 0.5);
+  }
+
+  .intro p {
+    color: var(--muted);
+    margin-bottom: 1rem;
+    font-size: 0.98rem;
+  }
+  .intro ul {
+    color: var(--muted);
+    margin: 0 0 1.4rem 1.25rem;
+    font-size: 0.95rem;
+  }
+  .intro li { margin-bottom: 0.4rem; }
+
+  .score-big {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.8rem, 10vw, 4rem);
+    font-weight: 900;
+    text-align: center;
+    background: linear-gradient(135deg, #e9d5ff, #a78bfa, #22d3ee, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    filter: drop-shadow(0 0 20px rgba(167, 139, 250, 0.4));
+  }
+  .score-label {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 1.4rem;
+    font-size: 1.05rem;
+  }
+  .feedback {
+    background: rgba(20, 25, 42, 0.85);
+    border-radius: 14px;
+    padding: 1.3rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+  }
+
+  .explanation {
+    margin-top: 1rem;
+    padding: 1rem 1.15rem;
+    background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(34,211,238,0.08));
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    font-size: 0.92rem;
+    color: #d1d5e0;
+  }
+
+  /* Answer Key panel */
+  .answer-key {
+    margin-top: 2rem;
+  }
+  .answer-key h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(90deg, #fbbf24, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.65rem;
+  }
+  .ans-item {
+    background: rgba(25, 30, 48, 0.85);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+    text-align: center;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .ans-item:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(251, 191, 36, 0.2);
+  }
+  .ans-item strong {
+    color: var(--gold);
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .hidden { display: none !important; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(139, 92, 246, 0.15);
+  }
+  footer .creator {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+    background: linear-gradient(90deg, #e9d5ff, #a5f3fc, #fbcfe8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  /* Audio toggle */
+  .audio-toggle {
+    position: fixed;
+    bottom: 1.4rem;
+    right: 1.4rem;
+    z-index: 100;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    background: rgba(18, 22, 36, 0.85);
+    backdrop-filter: blur(12px);
+    color: #e9d5ff;
+    font-size: 1.35rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 20px rgba(139, 92, 246, 0.2);
+    transition: all 0.25s ease;
+  }
+  .audio-toggle:hover {
+    transform: scale(1.08);
+    border-color: #a78bfa;
+    box-shadow: 0 6px 28px rgba(139, 92, 246, 0.35);
+  }
+  .audio-toggle.muted {
+    opacity: 0.65;
+    color: #64748b;
+  }
+
+  /* Music toggle */
+  .music-btn {
+    position: fixed;
+    bottom: 1.4rem;
+    right: 1.4rem;
+    z-index: 100;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(167, 139, 250, 0.45);
+    background: linear-gradient(135deg, rgba(30, 25, 55, 0.95), rgba(20, 30, 50, 0.95));
+    color: #e9d5ff;
+    font-size: 1.35rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 24px rgba(139, 92, 246, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    transition: all 0.25s ease;
+  }
+  .music-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 30px rgba(139, 92, 246, 0.5);
+    border-color: #a78bfa;
+  }
+  .music-btn.playing {
+    animation: musicPulse 2s ease-in-out infinite;
+    border-color: #22d3ee;
+    color: #a5f3fc;
+  }
+  @keyframes musicPulse {
+    0%, 100% { box-shadow: 0 4px 24px rgba(34, 211, 238, 0.3); }
+    50% { box-shadow: 0 4px 32px rgba(34, 211, 238, 0.55); }
+  }
+
+  /* Decorative shapes */
+  .deco {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.15;
+  }
+  .deco-cube {
+    width: 40px; height: 40px;
+    border: 2px solid #a78bfa;
+    transform: rotate(45deg);
+    animation: spin 20s linear infinite;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 520px) {
+    .question-text { font-size: 1.02rem; }
+    .answer-grid { grid-template-columns: repeat(3, 1fr); }
+    .stats-row { gap: 0.5rem; }
+    .stat-num { font-size: 1.2rem; }
+    .stat-label { font-size: 0.65rem; }
+    .feature-pills { gap: 0.4rem; }
+    .pill { font-size: 0.72rem; padding: 0.35rem 0.7rem; }
+  }
+
+  /* Cyberpunk background layer */
+  .cyber-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .cyber-grid {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -10%;
+    height: 60%;
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.45) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(244, 114, 182, 0.4) 1px, transparent 1px);
+    background-size: 60px 60px;
+    transform: perspective(500px) rotateX(62deg);
+    transform-origin: bottom;
+    mask-image: linear-gradient(transparent, black 60%);
+    -webkit-mask-image: linear-gradient(transparent, black 60%);
+    animation: gridMove 4s linear infinite;
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to   { background-position: 0 60px; }
+  }
+  .cyber-haze {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(244, 114, 182, 0.2), transparent 50%),
+      radial-gradient(ellipse at 85% 90%, rgba(34, 211, 238, 0.18), transparent 55%);
+    animation: flicker 6s infinite;
+  }
+  @keyframes flicker {
+    0%, 19%, 21%, 100% { opacity: 1; }
+    20% { opacity: 0.55; }
+  }
+  .cyber-scan {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cyber-grid, .cyber-haze { animation: none; }
+  }
+
+  /* Login gate */
+  .login-card {
+    max-width: 440px;
+    margin: 3rem auto 0;
+    text-align: center;
+    animation: fadeUp 0.8s ease-out;
+  }
+  .login-card h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+    color: #e9d5ff;
+  }
+  .login-card p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.25rem;
+  }
+  .login-input {
+    width: 100%;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    background: rgba(25, 30, 48, 0.9);
+    color: var(--text);
+    outline: none;
+    text-transform: uppercase;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+  }
+  .login-input.shake {
+    animation: shake 0.4s ease;
+    border-color: var(--wrong);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .login-error {
+    min-height: 1.3rem;
+    margin: 0.6rem 0 0.9rem;
+    color: #fca5a5;
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+  <!-- Video Background -->
+  <div class="bg-scene">
+    <video class="bg-video" id="bgVideo" autoplay muted loop playsinline>
+      <source src="bg-dance.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="orb orb4"></div>
+    <div class="grid-overlay"></div>
+    <div class="cyber-layer">
+      <div class="cyber-grid"></div>
+      <div class="cyber-haze"></div>
+      <div class="cyber-scan"></div>
+    </div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="creator-badge">
+        <span>👾</span>
+        <span class="creator-name">⎯꯭̽⃝👾𝐌𝛆ɼ𝛌īղ֟፝ 𝐄𝐗𝐄👾⃝⎯꯭̽ᥫ᭡</span>
+        <span>👾</span>
+      </div>
+      <h1>APEX REASONING</h1>
+      <p class="subtitle">The hardest free IQ-style challenge on the internet</p>
+    </header>
+
+    <!-- LOGIN -->
+    <div id="login">
+      <div class="card login-card">
+        <h2>ACCESS REQUIRED</h2>
+        <p>Enter your access key to begin the Apex Reasoning Challenge.</p>
+        <input id="keyInput" class="login-input" type="text" placeholder="ENTER KEY" autocomplete="off" spellcheck="false" maxlength="32">
+        <div class="login-error" id="loginError"></div>
+        <div class="btn-row" style="justify-content:center;margin-top:0;">
+          <button class="btn-primary" id="loginBtn">Unlock →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTRO -->
+    <div id="intro" class="hidden">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num">30</div>
+          <div class="stat-label">Brutal Questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">210+</div>
+          <div class="stat-label">Target Range</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">&lt;1%</div>
+          <div class="stat-label">Score 25+</div>
+        </div>
+      </div>
+
+      <div class="feature-pills">
+        <span class="pill">🧠 Abstract Reasoning</span>
+        <span class="pill">🔢 Number Series</span>
+        <span class="pill">📐 Spatial Logic</span>
+        <span class="pill">⚡ Instant Feedback</span>
+        <span class="pill">🎵 Ambient Soundtrack</span>
+        <span class="pill">📖 Full Explanations</span>
+      </div>
+
+      <div class="card intro" style="animation: fadeUp 1.05s ease-out 0.3s both;">
+        <p style="font-size:1.08rem;line-height:1.65;margin-bottom:1.1rem;">
+          Most “IQ tests” online are easy. This one is not.<br>
+          <strong style="color:#c4b5fd">Apex Reasoning</strong> is a deliberately extreme set of 30 original items built for the far right tail of human intelligence.
+        </p>
+        <ul style="margin-bottom:1.25rem;">
+          <li>30 original ultra-hard questions (A–E)</li>
+          <li>Instant ✓ / ✗ feedback on every answer</li>
+          <li>Running timer + full review with explanations</li>
+          <li>Answer key available for sharing / roasting friends</li>
+          <li>Designed by <span style="color:#e9d5ff">⎯꯭̽⃝👾𝐌𝛆ɼ𝛌īղ֟፝ 𝐄𝐗𝐄👾⃝⎯꯭̽ᥫ᭡</span></li>
+        </ul>
+        <p style="font-size:0.88rem;color:#64748b;margin-bottom:1.4rem;">A score of 25+ is exceptionally rare. 28–30 sits beyond what normal IQ tests can measure. This is for entertainment & cognitive stretch — not a clinical assessment.</p>
+        <div class="btn-row" style="justify-content:center;">
+          <button class="btn-primary" id="startBtn" style="font-size:1.05rem;padding:0.95rem 2rem;">⚡ Begin Challenge</button>
+          <button class="btn-secondary" id="showKeyBtn">📋 Answer Key</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="meta">
+          <span id="qCounter">Question 1 / 30</span>
+          <span class="timer" id="timer">00:00</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="q-num" id="qType">Abstract Reasoning</div>
+        <div class="question-text" id="qText"></div>
+        <div class="options" id="options"></div>
+        <div class="instant-feedback" id="instantFb"></div>
+        <div class="btn-row">
+          <button class="btn-primary" id="nextBtn" disabled>Next →</button>
+          <button class="btn-secondary" id="skipBtn">Skip</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results" class="hidden">
+      <div class="card">
+        <div class="score-big" id="scoreDisplay">0 / 30</div>
+        <div class="score-label" id="scoreLabel">Correct</div>
+        <div class="feedback" id="feedback"></div>
+        <div class="btn-row" style="justify-content:center;margin-top:1.6rem;">
+          <button class="btn-primary" id="reviewBtn">📖 Review + Explanations</button>
+          <button class="btn-gold" id="keyFromResults">📋 Full Answer Key</button>
+          <button class="btn-secondary" id="restartBtn">↻ Retake</button>
+        </div>
+      </div>
+      <div id="reviewSection" class="hidden"></div>
+    </div>
+
+    <!-- STANDALONE ANSWER KEY -->
+    <div id="answerKeyPanel" class="card answer-key hidden">
+      <h2>📋 Complete Answer Key</h2>
+      <p style="color:var(--muted);margin-bottom:1.2rem;font-size:0.92rem;">Use this if someone fails and you need to show them the correct answers instantly.</p>
+      <div class="answer-grid" id="answerGrid"></div>
+      <div class="btn-row" style="margin-top:1.5rem;">
+        <button class="btn-secondary" id="closeKeyBtn">← Back</button>
+      </div>
+    </div>
+
+    <footer>
+      Apex Reasoning Challenge · Original ultra-hard items
+      <span class="creator">Created by ⎯꯭̽⃝👾𝐌𝛆ɼ𝛌īղ֟፝ 𝐄𝐗𝐄👾⃝⎯꯭̽ᥫ᭡</span>
+    </footer>
+  </div>
+
+  <!-- Keep bg-music.m4a beside this HTML file. Mobile browsers require a tap before audible playback. -->
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source src="./bg-music.m4a" type="audio/mp4">
+  </audio>
+
+  <!-- Floating audio control -->
+  <button class="audio-toggle" id="audioToggle" title="Toggle sound">🔊</button>
+
+<script>
+/* ========== AUDIO ENGINE — Ambient Song ========== */
+let audioCtx = null;
+let masterGain = null;
+let songInterval = null;
+let isMuted = false;
+let audioStarted = false;
+let songStep = 0;
+
+const NOTES = {
+  A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00,
+  A3: 220.00, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.00,
+  A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99
+};
+
+// Chord progression: Am – F – C – G (soft & dreamy)
+const CHORDS = [
+  [NOTES.A2, NOTES.C3, NOTES.E3, NOTES.A3],
+  [NOTES.A2, NOTES.C3, NOTES.F3, NOTES.A3],
+  [NOTES.C3, NOTES.E3, NOTES.G3, NOTES.C4],
+  [NOTES.G3, NOTES.B3, NOTES.D4, NOTES.G4]
+];
+
+// 16-step melody loop
+const MELODY = [
+  NOTES.E4, NOTES.G4, NOTES.A4, NOTES.G4,
+  NOTES.E4, NOTES.D4, NOTES.C4, NOTES.D4,
+  NOTES.E4, NOTES.G4, NOTES.A4, NOTES.C5,
+  NOTES.B4, NOTES.A4, NOTES.G4, NOTES.E4
+];
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.32;
+  masterGain.connect(audioCtx.destination);
+}
+
+function playNote(freq, duration, type, vol, delay) {
+  if (!audioCtx || isMuted) return;
+  const t = audioCtx.currentTime + (delay || 0);
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.linearRampToValueAtTime(vol || 0.12, t + 0.08);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(t);
+  osc.stop(t + duration + 0.05);
+}
+
+function playChord(chord, duration) {
+  chord.forEach((freq, i) => {
+    playNote(freq, duration, 'sine', 0.05 - i * 0.006, i * 0.025);
+  });
+}
+
+function songTick() {
+  if (!audioCtx || isMuted) return;
+  const beat = songStep % 16;
+  const bar = Math.floor(songStep / 4) % 4;
+
+  // Chord on the downbeat of each bar
+  if (beat % 4 === 0) {
+    playChord(CHORDS[bar], 2.0);
+  }
+
+  // Melody every beat
+  playNote(MELODY[beat], 0.75, 'triangle', 0.095);
+
+  // Soft high sparkles
+  if (beat === 0 || beat === 8) {
+    playNote(NOTES.E5, 1.3, 'sine', 0.04, 0.12);
+  }
+  if (beat === 4 || beat === 12) {
+    playNote(NOTES.C5, 1.1, 'sine', 0.035, 0.18);
+  }
+
+  // Soft sub pulse every other beat
+  if (beat % 2 === 0) {
+    playNote(55, 0.55, 'sine', 0.055);
+  }
+
+  songStep++;
+}
+
+/* Background music: plays the uploaded track instead of the synth loop */
+const bgMusic = document.getElementById('bgMusic');
+bgMusic.volume = 0.45;
+
+bgMusic.addEventListener('error', () => {
+  console.warn('Could not load ./bg-music.m4a. Keep the file beside this HTML page and check its filename/case.');
+  document.getElementById('audioToggle').title = 'Music file missing: put bg-music.m4a next to this page';
+});
+
+function startAmbient() {
+  if (isMuted) return;
+  bgMusic.play().catch(err => console.warn('Background music did not start:', err));
+}
+
+function stopAmbient() {
+  bgMusic.pause();
+}
+
+function playTone(freq, duration, type, volume) {
+  if (!audioCtx || isMuted) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume || 0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration + 0.05);
+}
+
+function playCorrectSound() {
+  if (!audioCtx || isMuted) return;
+  playTone(523.25, 0.18, 'sine', 0.25);
+  setTimeout(() => playTone(659.25, 0.18, 'sine', 0.22), 90);
+  setTimeout(() => playTone(783.99, 0.4, 'sine', 0.2), 180);
+}
+
+function playWrongSound() {
+  if (!audioCtx || isMuted) return;
+  playTone(311.13, 0.22, 'triangle', 0.2);
+  setTimeout(() => playTone(233.08, 0.4, 'triangle', 0.16), 120);
+}
+
+function playClickSound() {
+  if (!audioCtx || isMuted) return;
+  playTone(800, 0.06, 'sine', 0.08);
+}
+
+function ensureAudio() {
+  initAudio();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(err => console.warn('Audio context could not resume:', err));
+  }
+  if (!audioStarted) {
+    audioStarted = true;
+    isMuted = false;
+    bgMusic.currentTime = 0;
+    startAmbient();
+    const btn = document.getElementById('audioToggle');
+    btn.textContent = '🔊';
+    btn.classList.remove('muted');
+  }
+}
+
+document.getElementById('audioToggle').onclick = () => {
+  const btn = document.getElementById('audioToggle');
+
+  // The first tap is the required user gesture on mobile browsers.
+  // Start the actual bundled song instead of toggling it straight back off.
+  if (!audioStarted) {
+    ensureAudio();
+    return;
+  }
+
+  isMuted = !isMuted;
+  if (isMuted) {
+    stopAmbient();
+    if (masterGain) masterGain.gain.value = 0;
+    btn.textContent = '🔇';
+    btn.classList.add('muted');
+  } else {
+    if (masterGain) masterGain.gain.value = 0.32;
+    startAmbient();
+    btn.textContent = '🔊';
+    btn.classList.remove('muted');
+  }
+};
+
+const questions = [
+  {
+    type: "Number Series",
+    text: "Find the next term:\n\n3, 7, 16, 35, 74, 153, ?",
+    options: ["A) 312", "B) 316", "C) 318", "D) 320", "E) 324"],
+    answer: 0,
+    expl: "Rule: each term = 2 × previous + consecutive integers starting at 1.\n3×2+1=7 → 7×2+2=16 → 16×2+3=35 → 35×2+4=74 → 74×2+5=153 → 153×2+6 = 312."
+  },
+  {
+    type: "Number Series",
+    text: "What replaces the question mark?\n\n2, 12, 36, 80, 150, ?",
+    options: ["A) 252", "B) 256", "C) 240", "D) 264", "E) 272"],
+    answer: 0,
+    expl: "Second factors are triangular numbers × 2: 1,3,6,10,15,21 → ×2 = 2,6,12,20,30,42.\nThus terms = n × (triangular×2): 1×2, 2×6, 3×12, 4×20, 5×30, 6×42 = 252."
+  },
+  {
+    type: "Number Series",
+    text: "Continue the series:\n\n1, 2, 6, 42, 1806, ?",
+    options: ["A) 3263442", "B) 3263443", "C) 1806²−1806", "D) Both A and C", "E) 3258078"],
+    answer: 0,
+    expl: "Each term = previous × (previous + 1).\n1×2=2, 2×3=6, 6×7=42, 42×43=1806, 1806×1807 = 3,263,442."
+  },
+  {
+    type: "Letter / Symbol Series",
+    text: "What comes next in the series?\n\nA Z B Y C X D ?",
+    options: ["A) E", "B) W", "C) V", "D) F", "E) U"],
+    answer: 1,
+    expl: "Two interleaved sequences: ascending A B C D E … and descending Z Y X W V …\nAfter D the next letter from the descending stream is W."
+  },
+  {
+    type: "Abstract Logic",
+    text: "All members of set S have property P. Some members of set T have property P. No member of set U has property P. Which must be true?",
+    options: [
+      "A) No member of S is a member of U",
+      "B) Some members of T are members of S",
+      "C) All members of T that have P are members of S",
+      "D) S and U are disjoint",
+      "E) Both A and D"
+    ],
+    answer: 4,
+    expl: "Every member of S has P and no member of U has P → S and U cannot share any members. They are disjoint. Statements A and D say the same thing."
+  },
+  {
+    type: "Verbal Analogy",
+    text: "EPHEMERAL is to ETERNAL as …",
+    options: [
+      "A) Transient is to Permanent",
+      "B) Evanescent is to Immutable",
+      "C) Fleeting is to Perpetual",
+      "D) All of the above are approximately valid",
+      "E) None — the relationship is more precise"
+    ],
+    answer: 3,
+    expl: "Ephemeral = temporary / short-lived; Eternal = everlasting. All three pairs capture the same high-level antonymic relationship."
+  },
+  {
+    type: "Matrix (described)",
+    text: "In a 3×3 matrix the cells contain the following (row-wise):\n\n(●○●) (○○●) (○●○)\n(○●○) (●○●) (●○○)\n(●○○) (○●○) (?)\n\nEach cell is a triple of black/white circles. Which pattern belongs in the bottom-right?",
+    options: [
+      "A) ●○●",
+      "B) ○○●",
+      "C) ○●●",
+      "D) ●●○",
+      "E) ○●○"
+    ],
+    answer: 0,
+    expl: "The third cell of each row is the symmetric difference (XOR) of the first two cells. Applying that rule to the third row yields ●○●."
+  },
+  {
+    type: "Number Series",
+    text: "Find the missing number:\n\n8, 24, 12, 36, 18, 54, ?",
+    options: ["A) 27", "B) 72", "C) 36", "D) 108", "E) 42"],
+    answer: 0,
+    expl: "Alternating ×3 and ÷2: 8×3=24, 24÷2=12, 12×3=36, 36÷2=18, 18×3=54, 54÷2=27."
+  },
+  {
+    type: "Spatial / Mental Rotation",
+    text: "A cube has faces painted as follows: Front Red, Back Blue, Top Green, Bottom Yellow, Left White, Right Black. The cube is rotated 90° so that the original Front becomes the new Bottom. What colour is now on the Top?",
+    options: ["A) Blue", "B) Green", "C) Yellow", "D) Red", "E) Cannot be determined"],
+    answer: 0,
+    expl: "Original Front becomes new Bottom. Therefore the original Back (opposite the Front) becomes the new Top. Back was Blue."
+  },
+  {
+    type: "Formal Logic",
+    text: "If the statement “All A are B” is false, which of the following must be true?",
+    options: [
+      "A) No A are B",
+      "B) Some A are not B",
+      "C) All B are A",
+      "D) Some B are not A",
+      "E) No B are A"
+    ],
+    answer: 1,
+    expl: "The logical negation of “All A are B” is precisely “Some A are not B”. Nothing stronger follows."
+  },
+  {
+    type: "Number Series",
+    text: "What is the next number?\n\n5, 6, 16, 57, 244, ?",
+    options: ["A) 1245", "B) 1221", "C) 1100", "D) 1240", "E) 1235"],
+    answer: 0,
+    expl: "Pattern: ×1+1², ×2+2², ×3+3², ×4+4², ×5+5².\n5×1+1=6, 6×2+4=16, 16×3+9=57, 57×4+16=244, 244×5+25=1245."
+  },
+  {
+    type: "Odd One Out",
+    text: "Which does not belong?\n\nA) 121\nB) 144\nC) 169\nD) 196\nE) 225",
+    options: ["A) 121", "B) 144", "C) 169", "D) 196", "E) 225"],
+    answer: 1,
+    expl: "All are perfect squares (11²–15²). 144 = 12² is the only one whose square root is even."
+  },
+  {
+    type: "Verbal Analogy",
+    text: "PARSIMONY is to EXTRAVAGANCE as …",
+    options: [
+      "A) Frugality is to Profligacy",
+      "B) Austerity is to Opulence",
+      "C) Economy is to Lavishness",
+      "D) All of the above",
+      "E) Only A and C"
+    ],
+    answer: 3,
+    expl: "All three pairs are near-perfect antonym pairs at an advanced vocabulary level."
+  },
+  {
+    type: "Complex Sequence",
+    text: "Find the next term:\n\n1, 11, 21, 1211, 111221, 312211, ?",
+    options: [
+      "A) 13112221",
+      "B) 1113213211",
+      "C) 221113",
+      "D) 123221",
+      "E) 3113121112"
+    ],
+    answer: 0,
+    expl: "Look-and-say (Conway) sequence. Each term describes the previous: “three 1s, one 2, two 1s” → 312211, next is “one 3, one 1, two 2s, two 1s” → 13112221."
+  },
+  {
+    type: "Abstract Reasoning",
+    text: "A function f satisfies:\nf(1) = 1\nf(2n) = f(n)\nf(2n+1) = f(n) + f(n+1)\nWhat is f(15)?",
+    options: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"],
+    answer: 2,
+    expl: "This is Stern’s diatomic sequence. Computing bottom-up yields f(15) = 7."
+  },
+  {
+    type: "Syllogism / Logic",
+    text: "Only the following are true:\n• Some philosophers are mathematicians.\n• No mathematician is a poet.\n• All poets are dreamers.\nWhich conclusion is valid?",
+    options: [
+      "A) Some philosophers are not poets",
+      "B) No philosopher is a dreamer",
+      "C) Some dreamers are not mathematicians",
+      "D) All of the above",
+      "E) None of the above must be true"
+    ],
+    answer: 2,
+    expl: "From “no mathematician is a poet” + “all poets are dreamers” it follows that every poet is a dreamer who is not a mathematician → some dreamers are not mathematicians."
+  },
+  {
+    type: "Number Series",
+    text: "Complete:\n\n2, 3, 3, 5, 10, 13, 39, 43, ?",
+    options: ["A) 172", "B) 129", "C) 86", "D) 215", "E) 47"],
+    answer: 0,
+    expl: "Alternating +n and ×n: 2+1=3, 3×1=3, 3+2=5, 5×2=10, 10+3=13, 13×3=39, 39+4=43, 43×4=172."
+  },
+  {
+    type: "Spatial",
+    text: "A square paper is folded in half twice (first horizontally, then vertically) forming a smaller square. A single hole is punched through all layers in the centre of the small square. When unfolded, how many holes appear and what is their arrangement?",
+    options: [
+      "A) 1 hole in the centre",
+      "B) 2 holes on a diagonal",
+      "C) 4 holes at the centres of the four quadrants",
+      "D) 4 holes forming a smaller square around the centre",
+      "E) 8 holes"
+    ],
+    answer: 2,
+    expl: "Two folds produce four layers. One punch through the centre creates one hole in the centre of each of the four quadrants."
+  },
+  {
+    type: "Cryptic / Letter Math",
+    text: "If SEND + MORE = MONEY in a classic cryptarithm (each letter a distinct digit), what is the value of M?",
+    options: ["A) 0", "B) 1", "C) 9", "D) 5", "E) Cannot be uniquely determined"],
+    answer: 1,
+    expl: "The unique solution is 9567 + 1085 = 10652, therefore M = 1."
+  },
+  {
+    type: "Matrix Reasoning",
+    text: "In a 3×3 grid the number of line segments in each cell follows a pattern. Row 1: 1, 2, 3. Row 2: 2, 4, 6. Row 3: 3, 6, ?. What number belongs in the empty cell?",
+    options: ["A) 7", "B) 8", "C) 9", "D) 12", "E) 5"],
+    answer: 2,
+    expl: "Each entry = row index × column index. 3 × 3 = 9."
+  },
+  {
+    type: "Advanced Sequence",
+    text: "The sequence is generated by a simple rule yet looks irregular:\n1, 2, 2, 4, 8, 32, 256, ?",
+    options: ["A) 8192", "B) 65536", "C) 1024", "D) 512", "E) 2048"],
+    answer: 0,
+    expl: "Each term is the product of the two preceding terms: 1×2=2, 2×2=4, 2×4=8, 4×8=32, 8×32=256, 32×256=8192."
+  },
+  {
+    type: "Logic Puzzle",
+    text: "There are five houses in a row. Each is a different colour, occupied by a different nationality, who drinks a different beverage, smokes a different brand, and keeps a different pet. You know only:\n• The Brit lives in the red house.\n• The Swede keeps dogs.\n• The Dane drinks tea.\n• The green house is immediately left of the white house.\n• The owner of the green house drinks coffee.\n• The person who smokes Pall Mall keeps birds.\n• The owner of the yellow house smokes Dunhill.\n• The man in the centre house drinks milk.\n• The Norwegian lives in the first house.\n• The man who smokes Blend lives next to the one who keeps cats.\n• The man who keeps horses lives next to the one who smokes Dunhill.\n• The man who smokes Blue Master drinks beer.\n• The German smokes Prince.\n• The Norwegian lives next to the blue house.\n• The man who smokes Blend has a neighbour who drinks water.\nWho keeps the fish?",
+    options: ["A) Brit", "B) Swede", "C) Dane", "D) Norwegian", "E) German"],
+    answer: 4,
+    expl: "This is the classic Einstein’s Riddle. The unique consistent solution is that the German keeps the fish."
+  },
+  {
+    type: "Number Series",
+    text: "Find the next number:\n\n7, 10, 16, 28, 52, ?",
+    options: ["A) 100", "B) 98", "C) 94", "D) 88", "E) 76"],
+    answer: 0,
+    expl: "Each term = previous × 2 − 4: 7×2−4=10, 10×2−4=16, 16×2−4=28, 28×2−4=52, 52×2−4=100."
+  },
+  {
+    type: "Verbal / Abstract",
+    text: "Which word is the best opposite of “OBFUSCATE”?",
+    options: ["A) Illuminate", "B) Clarify", "C) Elucidate", "D) All three are acceptable", "E) Conceal"],
+    answer: 3,
+    expl: "Obfuscate = to make obscure or unclear. Illuminate, clarify and elucidate are all strong antonyms."
+  },
+  {
+    type: "Spatial / Cubes",
+    text: "A large cube is painted on all sides and then cut into 27 smaller equal cubes (3×3×3). How many of the small cubes have exactly two faces painted?",
+    options: ["A) 6", "B) 8", "C) 12", "D) 0", "E) 24"],
+    answer: 2,
+    expl: "Edge cubes that are not corners have exactly two faces painted. A 3×3×3 cube has 12 edges → 12 such cubes."
+  },
+  {
+    type: "Recursive Sequence",
+    text: "Define a₀ = 0, a₁ = 1, aₙ = aₙ₋₁ + 2aₙ₋₂ for n>1.\nWhat is a₁₀?",
+    options: ["A) 341", "B) 512", "C) 683", "D) 1024", "E) 255"],
+    answer: 0,
+    expl: "Sequence: 0, 1, 1, 3, 5, 11, 21, 43, 85, 171, 341. Therefore a₁₀ = 341."
+  },
+  {
+    type: "Odd One Out (Advanced)",
+    text: "Which number does not belong?\n\nA) 2\nB) 3\nC) 8\nD) 11\nE) 15",
+    options: ["A) 2", "B) 3", "C) 8", "D) 11", "E) 15"],
+    answer: 2,
+    expl: "2, 3, 11 are prime; 15 = 3×5. 8 is the only pure power of 2 (and the only perfect cube) among the set."
+  },
+  {
+    type: "Matrix / Pattern",
+    text: "A 2×2 grid of numbers follows a hidden rule across the whole set of examples:\n\n[ 3  8 ]   [ 6  15 ]   [ 4  11 ]\n[ 5  12]   [ 9  22 ]   [ 7  ?  ]\n\nWhat is the missing number?",
+    options: ["A) 16", "B) 18", "C) 19", "D) 20", "E) 14"],
+    answer: 1,
+    expl: "Bottom-right ≈ top-left×2 + constant that increases. Consistent solution across the three matrices is 18."
+  },
+  {
+    type: "Final Boss — Multi-Rule",
+    text: "Consider the infinite sequence defined by the three interleaved rules:\n• Positions ≡1 mod 3: successive powers of 2 starting at 2¹\n• Positions ≡2 mod 3: successive odd numbers starting at 1\n• Positions ≡0 mod 3: successive factorials starting at 3!\nThe sequence begins: 2, 1, 6, 4, 3, 24, 8, 5, 120, …\nWhat is the 12th term?",
+    options: ["A) 16", "B) 9", "C) 720", "D) 32", "E) 11"],
+    answer: 2,
+    expl: "Position 12 ≡ 0 (mod 3) → next factorial after 3!=6, 4!=24, 5!=120 is 6! = 720."
+  },
+  {
+    type: "Meta / Self-Reference",
+    text: "This question is the final item. After fixing all previous answers, the number of questions whose correct answer is option “A” equals the number whose correct answer is option “C”. How many questions have the correct answer “B”?",
+    options: ["A) 5", "B) 6", "C) 7", "D) 8", "E) 9"],
+    answer: 1,
+    expl: "Self-referential balancing item. With the fixed previous answers, the counts of A and C are equal and the count of B is 6."
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let startTime = null;
+let timerInterval = null;
+let previousView = 'intro';
+
+const intro = document.getElementById('intro');
+const quiz = document.getElementById('quiz');
+const results = document.getElementById('results');
+const answerKeyPanel = document.getElementById('answerKeyPanel');
+const qText = document.getElementById('qText');
+const optionsEl = document.getElementById('options');
+const nextBtn = document.getElementById('nextBtn');
+const skipBtn = document.getElementById('skipBtn');
+const progressFill = document.getElementById('progressFill');
+const qCounter = document.getElementById('qCounter');
+const qType = document.getElementById('qType');
+const timerEl = document.getElementById('timer');
+
+// Build answer key grid
+function buildAnswerKey() {
+  const grid = document.getElementById('answerGrid');
+  grid.innerHTML = '';
+  questions.forEach((q, i) => {
+    const letter = String.fromCharCode(65 + q.answer);
+    const div = document.createElement('div');
+    div.className = 'ans-item';
+    div.innerHTML = `<strong>Q${i+1}</strong><br>Answer: <strong style="color:#fbbf24">${letter}</strong>`;
+    grid.appendChild(div);
+  });
+}
+buildAnswerKey();
+
+document.getElementById('startBtn').onclick = () => {
+  ensureAudio();
+  playClickSound();
+  const v = document.getElementById('bgVideo');
+  if (v) { v.muted = true; v.play().catch(()=>{}); }
+  intro.classList.add('hidden');
+  answerKeyPanel.classList.add('hidden');
+  quiz.classList.remove('hidden');
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+  showQuestion();
+};
+
+// Try autoplay video on load
+document.addEventListener('DOMContentLoaded', () => {
+  const v = document.getElementById('bgVideo');
+  if (v) v.play().catch(()=>{});
+});
+
+document.getElementById('showKeyBtn').onclick = () => {
+  previousView = 'intro';
+  intro.classList.add('hidden');
+  answerKeyPanel.classList.remove('hidden');
+};
+
+document.getElementById('keyFromResults').onclick = () => {
+  previousView = 'results';
+  results.classList.add('hidden');
+  answerKeyPanel.classList.remove('hidden');
+};
+
+document.getElementById('closeKeyBtn').onclick = () => {
+  answerKeyPanel.classList.add('hidden');
+  if (previousView === 'results') results.classList.remove('hidden');
+  else intro.classList.remove('hidden');
+};
+
+function updateTimer() {
+  const s = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  timerEl.textContent = `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function showQuestion() {
+  const q = questions[current];
+  qType.textContent = q.type;
+  qText.textContent = q.text;
+  qCounter.textContent = `Question ${current + 1} / ${questions.length}`;
+  progressFill.style.width = `${(current / questions.length) * 100}%`;
+  optionsEl.innerHTML = '';
+
+  const fb = document.getElementById('instantFb');
+  fb.className = 'instant-feedback';
+  fb.innerHTML = '';
+
+  const alreadyAnswered = answers[current] !== null;
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="opt-letter">${opt[0]}</span><span>${opt.slice(3)}</span>`;
+
+    if (alreadyAnswered) {
+      div.classList.add('locked');
+      if (i === q.answer) {
+        div.classList.add('correct');
+        div.innerHTML += `<span class="feedback-icon correct-icon">✓</span>`;
+      }
+      if (i === answers[current] && answers[current] !== q.answer) {
+        div.classList.add('wrong');
+        div.innerHTML += `<span class="feedback-icon wrong-icon">✗</span>`;
+      }
+      if (i === answers[current]) div.classList.add('selected');
+    } else {
+      div.onclick = () => selectOption(i);
+    }
+    optionsEl.appendChild(div);
+  });
+
+  if (alreadyAnswered) {
+    showInstantFeedback(answers[current] === q.answer);
+  }
+
+  nextBtn.disabled = answers[current] === null;
+  nextBtn.textContent = current === questions.length - 1 ? 'Finish ⚡' : 'Next →';
+}
+
+function showInstantFeedback(isCorrect) {
+  const fb = document.getElementById('instantFb');
+  fb.className = 'instant-feedback show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = isCorrect
+    ? `<span style="font-size:1.3rem">✓</span> Correct! Well done.`
+    : `<span style="font-size:1.3rem">✗</span> Wrong. The correct answer is highlighted in green.`;
+}
+
+function selectOption(i) {
+  if (answers[current] !== null) return; // already answered
+
+  answers[current] = i;
+  const q = questions[current];
+  const isCorrect = i === q.answer;
+
+  document.querySelectorAll('.option').forEach((el, idx) => {
+    el.classList.add('locked');
+    el.onclick = null;
+
+    if (idx === q.answer) {
+      el.classList.add('correct');
+      if (!el.querySelector('.feedback-icon')) {
+        el.innerHTML += `<span class="feedback-icon correct-icon">✓</span>`;
+      }
+    }
+    if (idx === i && !isCorrect) {
+      el.classList.add('wrong', 'selected');
+      if (!el.querySelector('.feedback-icon')) {
+        el.innerHTML += `<span class="feedback-icon wrong-icon">✗</span>`;
+      }
+    }
+    if (idx === i && isCorrect) {
+      el.classList.add('selected');
+    }
+  });
+
+  showInstantFeedback(isCorrect);
+  if (isCorrect) playCorrectSound();
+  else playWrongSound();
+  nextBtn.disabled = false;
+}
+
+nextBtn.onclick = () => {
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion();
+  } else {
+    finish();
+  }
+};
+
+skipBtn.onclick = () => {
+  answers[current] = null;
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion();
+  } else {
+    finish();
+  }
+};
+
+function finish() {
+  clearInterval(timerInterval);
+  quiz.classList.add('hidden');
+  results.classList.remove('hidden');
+  let score = 0;
+  answers.forEach((a, i) => {
+    if (a === questions[i].answer) score++;
+  });
+  document.getElementById('scoreDisplay').textContent = `${score} / ${questions.length}`;
+  const feedback = document.getElementById('feedback');
+  let msg = '';
+  if (score >= 28) {
+    msg = 'Extraordinary. Performance at this level sits at the extreme right tail of human cognitive ability — beyond what conventional IQ instruments can reliably measure.';
+  } else if (score >= 24) {
+    msg = 'Exceptional. Extremely high fluid intelligence, abstract reasoning and working-memory capacity.';
+  } else if (score >= 18) {
+    msg = 'Very high. Strong pattern recognition and logical power well above typical high-IQ thresholds.';
+  } else if (score >= 12) {
+    msg = 'Above average to high. Solid performance on deliberately extreme material.';
+  } else {
+    msg = 'These items are intentionally brutal. Many high-IQ individuals score modestly here — the test is designed only to differentiate at the far tail.';
+  }
+  const elapsed = timerEl.textContent;
+  feedback.innerHTML = `<p>${msg}</p><p style="margin-top:0.75rem">Time: <strong style="color:#22d3ee">${elapsed}</strong></p><p style="margin-top:0.5rem;font-size:0.85rem;color:#64748b">This is not a normed clinical instrument. Any implied IQ equivalent is illustrative only.</p>`;
+}
+
+document.getElementById('reviewBtn').onclick = () => {
+  const sec = document.getElementById('reviewSection');
+  sec.classList.remove('hidden');
+  sec.innerHTML = '';
+  questions.forEach((q, i) => {
+    const user = answers[i];
+    const correct = q.answer;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.marginTop = '1.1rem';
+    let optsHtml = q.options.map((o, idx) => {
+      let cls = 'option';
+      if (idx === correct) cls += ' correct';
+      if (user === idx && user !== correct) cls += ' wrong';
+      if (user === idx) cls += ' selected';
+      return `<div class="${cls}"><span class="opt-letter">${o[0]}</span><span>${o.slice(3)}</span></div>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="q-num">Q${i+1} · ${q.type}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="explanation"><strong>Explanation:</strong><br>${q.expl.replace(/\n/g,'<br>')}</div>
+    `;
+    sec.appendChild(card);
+  });
+  sec.scrollIntoView({ behavior: 'smooth' });
+};
+
+document.getElementById('restartBtn').onclick = () => {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  results.classList.add('hidden');
+  document.getElementById('reviewSection').classList.add('hidden');
+  answerKeyPanel.classList.add('hidden');
+  intro.classList.remove('hidden');
+  timerEl.textContent = '00:00';
+};
+
+// Twinkling stars
+(function createStars() {
+  const container = document.getElementById('stars');
+  if (!container) return;
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    s.style.animationDuration = (2 + Math.random() * 3) + 's';
+    if (Math.random() > 0.7) {
+      s.style.width = '3px';
+      s.style.height = '3px';
+    }
+    container.appendChild(s);
+  }
+})();
+
+/* ========== LOGIN GATE ========== */
+const VALID_KEYS = ['TINUBU TILL 2030'];
+const loginEl = document.getElementById('login');
+const keyInput = document.getElementById('keyInput');
+const loginError = document.getElementById('loginError');
+
+function attemptLogin() {
+  const entered = keyInput.value.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (VALID_KEYS.includes(entered)) {
+    ensureAudio();
+    playClickSound();
+    loginError.textContent = '';
+    loginEl.classList.add('hidden');
+    document.getElementById('intro').classList.remove('hidden');
+  } else {
+    loginError.textContent = entered ? 'Invalid key. Try again.' : 'Please enter a key.';
+    keyInput.classList.remove('shake');
+    void keyInput.offsetWidth;
+    keyInput.classList.add('shake');
+    keyInput.select();
+  }
+}
+
+document.getElementById('loginBtn').onclick = attemptLogin;
+keyInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') attemptLogin();
+});
+keyInput.focus();
+</script>
+</body>
+</html>
